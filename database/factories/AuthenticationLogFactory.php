@@ -19,6 +19,8 @@ class AuthenticationLogFactory extends Factory
             'user_agent' => fake()->userAgent(),
             'login_at' => now(),
             'login_successful' => true,
+            'remembered' => false,
+            'suspicious' => false,
             'logout_at' => null,
             'cleared_by_user' => false,
             'location' => null,
@@ -28,6 +30,16 @@ class AuthenticationLogFactory extends Factory
     public function failed(): static
     {
         return $this->state(['login_successful' => false]);
+    }
+
+    public function suspicious(): static
+    {
+        return $this->state(['suspicious' => true]);
+    }
+
+    public function remembered(): static
+    {
+        return $this->state(['remembered' => true]);
     }
 
     public function loggedOut(): static

@@ -8,6 +8,8 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\OtherDeviceLogout;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Siberfx\AuthenticationLogger\Console\AnonymizeCommand;
+use Siberfx\AuthenticationLogger\Console\CheckCommand;
 use Siberfx\AuthenticationLogger\Listeners\FailedLoginListener;
 use Siberfx\AuthenticationLogger\Listeners\LoginListener;
 use Siberfx\AuthenticationLogger\Listeners\LogoutListener;
@@ -18,7 +20,7 @@ class AuthenticationLoggerServiceProvider extends ServiceProvider
     /**
      * Auth events mapped to their listener, keyed by the `listeners` config toggle.
      */
-    private const array LISTENERS = [
+    public const array LISTENERS = [
         'login' => [Login::class, LoginListener::class],
         'failed' => [Failed::class, FailedLoginListener::class],
         'logout' => [Logout::class, LogoutListener::class],
@@ -37,6 +39,11 @@ class AuthenticationLoggerServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->registerPublishing();
+
+            $this->commands([
+                CheckCommand::class,
+                AnonymizeCommand::class,
+            ]);
         }
 
         $this->registerListeners();

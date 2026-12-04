@@ -1,0 +1,17 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - src
+        - database
+    tmpDir: build/phpstan
+    treatPhpDocTypesAsCertain: false
+    ignoreErrors:
+        # The trait is applied by consuming applications.
+        - identifier: trait.unused
+        # Users are typed as Model; AuthenticationLogger::tracks() guarantees at runtime that they
+        # use the AuthenticationLoggable (authentications()) and Notifiable (notify()) traits.
+        - message: '#^Call to an undefined method Illuminate.Database.Eloquent.Model::(authentications|notify)\(\)\.$#'
+          identifier: method.notFound

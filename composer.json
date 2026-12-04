@@ -30,8 +30,10 @@
         "illuminate/support": "^12.0 || ^13.0"
     },
     "require-dev": {
+        "larastan/larastan": "^3.16",
+        "laravel/pint": "^1.24",
         "orchestra/testbench": "^10.0 || ^11.0",
-        "phpunit/phpunit": "^11.5 || ^12.0"
+        "pestphp/pest": "^4.1"
     },
     "suggest": {
         "torann/geoip": "Required to resolve and store the location of each authentication."
@@ -48,10 +50,21 @@
         }
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "pest",
+        "lint": "pint",
+        "lint:check": "pint --test",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "check": [
+            "@lint:check",
+            "@analyse",
+            "@test"
+        ]
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
     },
     "extra": {
         "laravel": {

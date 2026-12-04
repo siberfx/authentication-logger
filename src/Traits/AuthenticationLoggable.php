@@ -2,6 +2,7 @@
 
 namespace Siberfx\AuthenticationLogger\Traits;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Carbon;
@@ -11,7 +12,7 @@ use Siberfx\AuthenticationLogger\Models\AuthLogger;
 /**
  * Add to any authenticatable Eloquent model whose authentication activity should be logged.
  *
- * @mixin \Illuminate\Database\Eloquent\Model
+ * @mixin Model
  */
 trait AuthenticationLoggable
 {

@@ -1,26 +1,24 @@
 <?php
 
-namespace Siberfx\AuthenticationLogger\Tests;
-
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
-use PHPUnit\Framework\Attributes\Test;
+use Illuminate\Support\Facades\Event;
+use Siberfx\AuthenticationLogger\AuthenticationLoggerServiceProvider;
+use Siberfx\AuthenticationLogger\Listeners\LoginListener;
 
-class ListenerToggleTest extends TestCase
-{
-    protected function defineEnvironment($app): void
-    {
-        parent::defineEnvironment($app);
+it('does not register disabled listeners', function () {
+    config()->set('auth-logger.listeners.login', false);
 
-        $app['config']->set('auth-logger.listeners.login', false);
+    foreach (AuthenticationLoggerServiceProvider::LISTENERS as [$event]) {
+        Event::forget($event);
     }
 
-    #[Test]
-    public function it_does_not_register_disabled_listeners(): void
-    {
-        $user = $this->createUser();
+    (new AuthenticationLoggerServiceProvider($this->app))->boot();
 
-        event(new Login('web', $user, false));
+    $user = $this->createUser();
+    event(new Login('web', $user, false));
 
-        $this->assertSame(0, $user->authentications()->count());
-    }
-}
+    expect($user->authentications()->count())->toBe(0)
+        ->and(Event::getRawListeners()[Login::class] ?? [])->not->toContain(LoginListener::class)
+        ->and(Event::hasListeners(Failed::class))->toBeTrue();
+});
